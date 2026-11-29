@@ -1,5 +1,5 @@
 {
-  "last_column_index": 115,
+  "last_column_index": 116,
   "processed_cafe_ids": [
     30012,
     30013,
@@ -139,9 +139,10 @@
     30160,
     30164,
     30165,
-    30167
+    30167,
+    30168
   ],
-  "last_run_timestamp": "2026-11-28T20:05:31.496029",
-  "last_synced_date": "2026-11-28",
+  "last_run_timestamp": "2026-11-29T20:33:08.006977",
+  "last_synced_date": "2026-11-29",
   "synced_today_count": 1
 }

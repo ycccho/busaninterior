@@ -5,9 +5,17 @@
     <link>https://busaninterior.kr</link>
     <description>국가 등록 실내건축공사업 면허를 보유한 부산/경남 병원 인테리어 전문. 각 진료과목별 의료법, 무균 공조 설비, 바닥 타일 시공, 동선 기획 등 메디컬 전문가 칼럼 전체 피드.</description>
     <language>ko</language>
-    <pubDate>Sun, 29 Nov 2026 20:33:08 +0900</pubDate>
-    <lastBuildDate>Sun, 29 Nov 2026 20:33:08 +0900</lastBuildDate>
+    <pubDate>Mon, 30 Nov 2026 09:53:06 +0900</pubDate>
+    <lastBuildDate>Mon, 30 Nov 2026 09:53:06 +0900</lastBuildDate>
     <atom:link href="https://busaninterior.kr/rss.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>인테리어 계약 해제 시 이미 납부한 공사 대금 정산 및 기성고(공정률) 산정 방법에 대한 실무 공학적 분석과 감리 기준</title>
+      <link>https://busaninterior.kr/column-117.html</link>
+      <description><![CDATA[실내 건축 및 설비 공정 중 시공사의 잦은 공사 지연, 하자 불응, 불성실 시공으로 인해 신뢰가 깨져 계약을 중도 해제(타절)하고자 할 때, 이미 지급한 계약금·...]]></description>
+      <pubDate>Mon, 30 Nov 2026 09:53:06 +0900</pubDate>
+      <guid isPermaLink="true">https://busaninterior.kr/column-117.html</guid>
+    </item>
 
     <item>
       <title>실내 바닥 타일 졸리컷(V컷 면치기) 마감 시 모서리 충격 파손 방지 에폭시 배면 충진 기준</title>
@@ -119,14 +127,6 @@
       <description><![CDATA[[핵심 요약: 1,500만 원 이상 공사는 왜 무면허 업체가 시공하면 불법일까?]]]></description>
       <pubDate>Thu, 19 Nov 2026 20:39:09 +0900</pubDate>
       <guid isPermaLink="true">https://busaninterior.kr/column-103.html</guid>
-    </item>
-
-    <item>
-      <title>무등록 인테리어 업체를 구청이나 경찰에 고발하면 공사비는 돌려받을 수 있을까? 신고 시 현실적 피해와 4단계 대처법에 대한 실무 공학적 분석과 감리 기준</title>
-      <link>https://busaninterior.kr/column-102.html</link>
-      <description><![CDATA[[핵심 요약: 악덕 무등록 업체를 신고했을 때 내 돈은 바로 돌아올까?]]]></description>
-      <pubDate>Thu, 19 Nov 2026 08:49:05 +0900</pubDate>
-      <guid isPermaLink="true">https://busaninterior.kr/column-102.html</guid>
     </item>
   </channel>
 </rss>

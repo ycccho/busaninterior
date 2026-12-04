@@ -5,9 +5,17 @@
     <link>https://busaninterior.kr</link>
     <description>국가 등록 실내건축공사업 면허를 보유한 부산/경남 병원 인테리어 전문. 각 진료과목별 의료법, 무균 공조 설비, 바닥 타일 시공, 동선 기획 등 메디컬 전문가 칼럼 전체 피드.</description>
     <language>ko</language>
-    <pubDate>Wed, 02 Dec 2026 22:44:40 +0900</pubDate>
-    <lastBuildDate>Wed, 02 Dec 2026 22:44:40 +0900</lastBuildDate>
+    <pubDate>Fri, 04 Dec 2026 01:59:59 +0900</pubDate>
+    <lastBuildDate>Fri, 04 Dec 2026 01:59:59 +0900</lastBuildDate>
     <atom:link href="https://busaninterior.kr/rss.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>실내 바닥 난방 배관 시공 시 기밀 수압 시험(0.6MPa 이상) 및 방열판 균일 배관 기준</title>
+      <link>https://busaninterior.kr/column-121.html</link>
+      <description><![CDATA[[핵심 요약: 온돌 배관 0.6MPa 수압 시험 시공 및 하자 예방 Q&amp;A]]]></description>
+      <pubDate>Fri, 04 Dec 2026 01:59:59 +0900</pubDate>
+      <guid isPermaLink="true">https://busaninterior.kr/column-121.html</guid>
+    </item>
 
     <item>
       <title>실내 타일 대형 빅슬랩(1200x2400) 시공 시 특수 에폭시 접착제 버터링(양면도포) 필수 기준</title>
@@ -119,14 +127,6 @@
       <description><![CDATA[[핵심 요약: 수전 온냉수 150mm 간격 시공 및 하자 예방 Q&amp;A]]]></description>
       <pubDate>Sun, 22 Nov 2026 16:17:19 +0900</pubDate>
       <guid isPermaLink="true">https://busaninterior.kr/column-107.html</guid>
-    </item>
-
-    <item>
-      <title>인테리어 공사 중 스프링클러 배관 파손 시 수선 책임과 화재보험 보상 범위에 대한 실무 공학적 분석과 감리 기준</title>
-      <link>https://busaninterior.kr/column-106.html</link>
-      <description><![CDATA[[실내 건축 및 설비 공정 중 스프링클러 파손 사고와 배상 책임 가이드]]]></description>
-      <pubDate>Sat, 21 Nov 2026 19:17:26 +0900</pubDate>
-      <guid isPermaLink="true">https://busaninterior.kr/column-106.html</guid>
     </item>
   </channel>
 </rss>

@@ -5,9 +5,17 @@
     <link>https://busaninterior.kr</link>
     <description>국가 등록 실내건축공사업 면허를 보유한 부산/경남 병원 인테리어 전문. 각 진료과목별 의료법, 무균 공조 설비, 바닥 타일 시공, 동선 기획 등 메디컬 전문가 칼럼 전체 피드.</description>
     <language>ko</language>
-    <pubDate>Sat, 05 Dec 2026 20:31:21 +0900</pubDate>
-    <lastBuildDate>Sat, 05 Dec 2026 20:31:21 +0900</lastBuildDate>
+    <pubDate>Tue, 08 Dec 2026 02:01:39 +0900</pubDate>
+    <lastBuildDate>Tue, 08 Dec 2026 02:01:39 +0900</lastBuildDate>
     <atom:link href="https://busaninterior.kr/rss.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>실내 실리콘 마감 시 바이오 항균 실리콘과 변성 실리콘(도장용) 용도별 구분 시공 가이드</title>
+      <link>https://busaninterior.kr/column-124.html</link>
+      <description><![CDATA[[핵심 요약: 변성 실리콘 vs 바이오 실리콘 시공 및 하자 예방 Q&amp;A]]]></description>
+      <pubDate>Tue, 08 Dec 2026 02:01:39 +0900</pubDate>
+      <guid isPermaLink="true">https://busaninterior.kr/column-124.html</guid>
+    </item>
 
     <item>
       <title>실내 조명 디밍(Dimming) 제어 시스템 시공 시 플리커 프리(Flicker-Free) 안정기 규격 기준</title>
@@ -119,14 +127,6 @@
       <description><![CDATA[[핵심 요약: CAT6 랜선 강전류 격리 시공 및 하자 예방 Q&amp;A]]]></description>
       <pubDate>Wed, 25 Nov 2026 09:52:17 +0900</pubDate>
       <guid isPermaLink="true">https://busaninterior.kr/column-110.html</guid>
-    </item>
-
-    <item>
-      <title>인테리어 공사 전 반드시 확인해야 할 '건축물대장 위반건축물' 확인 요령과 이행강제금 리스크에 대한 실무 공학적 분석과 감리 기준</title>
-      <link>https://busaninterior.kr/column-109.html</link>
-      <description><![CDATA[실내 건축 및 설비 공정 전 예외 없이 사전 검증을 거쳐 확인해야 할 &#x27;건축물대장 위반건축물&#x27;]]></description>
-      <pubDate>Mon, 23 Nov 2026 23:55:07 +0900</pubDate>
-      <guid isPermaLink="true">https://busaninterior.kr/column-109.html</guid>
     </item>
   </channel>
 </rss>

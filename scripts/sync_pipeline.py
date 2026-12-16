@@ -2,9 +2,16 @@ import os
 import re
 import sys
 import json
+import time
+import hashlib
 import subprocess
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+KST = timezone(timedelta(hours=9))
+
+def now_kst():
+    return datetime.now(KST)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
@@ -567,7 +574,7 @@ def generate_column_html(col_idx, title, lead, sections, cfg):
     geo_pos = cfg.get("geo_position", "35.1795543;129.0756416")
     icbm = cfg.get("icbm", "35.1795543, 129.0756416")
     analytics_key = cfg.get("naver_analytics_key", "180cc2f772d0f30")
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = now_kst().strftime("%Y-%m-%d")
 
     # Strict meta description (60~75자)
     clean_lead = re.sub(r'\s+', ' ', lead).strip()
@@ -903,7 +910,7 @@ def update_sitemap(col_idx, cfg):
     with open(sitemap_file, "r", encoding="utf-8") as f:
         content = f.read()
     domain = cfg["site_domain"].rstrip("/")
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = now_kst().strftime("%Y-%m-%d")
     new_entry = f"""  <url>
     <loc>{domain}/column-{col_idx}.html</loc>
     <lastmod>{today}</lastmod>
@@ -924,7 +931,7 @@ def update_rss(col_idx, title, excerpt, cfg):
         content = f.read()
 
     domain = cfg["site_domain"].rstrip("/")
-    now_str = datetime.now().strftime('%a, %d %b %Y %H:%M:%S +0900')
+    now_str = now_kst().strftime('%a, %d %b %Y %H:%M:%S +0900')
     clean_desc = excerpt.replace('"', '&quot;')
 
     new_item = f"""    <item>
@@ -986,28 +993,51 @@ def run_sync(batch_size=1):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             state = json.load(f)
 
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    articles, id_key = fetch_cafe_article_list(cfg)
-    processed_set = set(state.get("processed_cafe_ids", []))
-    pending = [a for a in articles if int(a[id_key]) not in processed_set]
-
-    daily_limit = cfg.get("daily_limit", 2)
+    now = now_kst()
+    today_str = now.strftime("%Y-%m-%d")
+    daily_limit = cfg.get("daily_limit", 1)
     last_synced_date = state.get("last_synced_date", "")
-    
+
     # 날짜가 바뀌었으면 오늘 발행 건수 초기화
     if last_synced_date != today_str:
         state["synced_today_count"] = 0
     synced_today_count = state.get("synced_today_count", 0)
 
-    # 규칙 1: 기존 밀린 글이 있는 상태에서는 하루 최대 daily_limit 건(기본 2건)만 발행
-    if pending and synced_today_count >= daily_limit and last_synced_date == today_str:
-        print(f"[INFO] 오늘자({today_str}) 칼럼 {daily_limit}건이 이미 모두 발행 완료되었습니다. 내일 순차 발행합니다.")
+    # 규칙 1: 오늘자 발행 한도에 이미 도달했으면 즉시 종료
+    if synced_today_count >= daily_limit and last_synced_date == today_str:
+        print(f"[INFO] 오늘자({today_str}) 칼럼 {daily_limit}건이 이미 모두 발행 완료되었습니다. 다음 주 월요일에 순차 발행합니다.")
         return False
 
-    # 규칙 2: 모든 글이 소진되었을 때 새 글 대기 모드 (일 2회 체크)
+    # 규칙 1-B: 월요일 하루 종일(00:00~23:50 KST) 중 랜덤 시각 발행 제어
+    random_wait_seconds = 0
+    if os.environ.get("RANDOM_MONDAY_WINDOW") == "1":
+        seed_int = int(hashlib.sha256(f"{today_str}-busaninterior-weekly-slot".encode("utf-8")).hexdigest()[:8], 16)
+        target_total_minutes = seed_int % (23 * 60 + 50)  # 00:00 ~ 23:49 KST
+        target_hour, target_minute = divmod(target_total_minutes, 60)
+        current_total_minutes = now.hour * 60 + now.minute
+        diff_minutes = target_total_minutes - current_total_minutes
+
+        if diff_minutes >= 60:
+            print(f"[INFO] 오늘({today_str}) 랜덤 발행 예정 시각은 {target_hour:02d}:{target_minute:02d} KST입니다. (현재 {now.hour:02d}:{now.minute:02d} KST) -> 대기 종료")
+            return False
+        elif diff_minutes > 0:
+            random_wait_seconds = max(0, diff_minutes * 60 - now.second)
+            print(f"[INFO] 오늘({today_str}) 랜덤 발행 시각({target_hour:02d}:{target_minute:02d} KST) 도달 구간입니다. 대기 글 확인 후 {random_wait_seconds}초 대기 예정.")
+        else:
+            print(f"[INFO] 오늘({today_str}) 랜덤 발행 시각({target_hour:02d}:{target_minute:02d} KST) 도달/경과(현재 {now.hour:02d}:{now.minute:02d} KST) -> 즉시 발행 진행.")
+
+    articles, id_key = fetch_cafe_article_list(cfg)
+    processed_set = set(state.get("processed_cafe_ids", []))
+    pending = [a for a in articles if int(a[id_key]) not in processed_set]
+
+    # 규칙 2: 모든 글이 소진되었을 때 새 글 대기 모드
     if not pending:
         print(f"[INFO] 카페의 모든 게시글이 이미 칼럼으로 변환되었습니다. 신규 등록 글을 모니터링 중입니다 (현재 신규 글 0건).")
         return False
+
+    if random_wait_seconds > 0:
+        print(f"[INFO] 랜덤 발행 시각 맞춤을 위해 {random_wait_seconds}초 대기합니다...")
+        time.sleep(random_wait_seconds)
 
     # 이번 회차에서 처리할 건수 (하루 한도 초과 방지)
     remaining_quota = daily_limit - synced_today_count if last_synced_date == today_str else daily_limit
@@ -1050,7 +1080,7 @@ def run_sync(batch_size=1):
         state.setdefault("processed_cafe_ids", []).append(aid)
         created_cols.append(next_idx)
 
-    state["last_run_timestamp"] = datetime.now().isoformat()
+    state["last_run_timestamp"] = now_kst().isoformat()
     state["last_synced_date"] = today_str
     state["synced_today_count"] = synced_today_count + len(created_cols)
     with open(STATE_FILE, "w", encoding="utf-8") as f:

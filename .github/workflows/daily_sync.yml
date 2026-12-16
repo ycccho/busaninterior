@@ -1,10 +1,11 @@
-name: Daily Cafe Column Sync Pipeline
+name: Weekly Monday Cafe Column Sync Pipeline
 
 on:
   schedule:
-    # 한국 시간 기준 주기적 자동 실행 (1일 2회 분산 발행 보장 및 GitHub Actions 큐 지연 누락 방지)
-    # 01:15 UTC (10:15 KST) / 05:15 UTC (14:15 KST) / 08:15 UTC (17:15 KST) / 12:15 UTC (21:15 KST)
-    - cron: '15 1,5,8,12 * * *'
+    # 매주 월요일 한국 시간 기준 자동 실행 (1건 발행, GitHub Actions 큐 지연 누락 방지용 백업 트리거 포함)
+    # 01:15 UTC (월요일 10:15 KST) / 05:15 UTC (월요일 14:15 KST)
+    # config.json의 daily_limit=1 설정으로 월요일 하루 최대 1건만 발행 보장
+    - cron: '15 1,5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Run sync pipeline (카피킬러 0% AI 패러프레이징 연동, 1일 1건 순차 발행)
+      - name: Run sync pipeline (카피킬러 0% AI 패러프레이징 연동, 매주 월요일 1건 순차 발행)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

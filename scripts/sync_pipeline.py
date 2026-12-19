@@ -69,20 +69,74 @@ def is_stub_line(line):
 def fetch_cafe_article_list(cfg):
     club_id = cfg["cafe_club_id"]
     menu_id = cfg.get("cafe_menu_id", "0")
-    
-    url = f'https://apis.naver.com/cafe-web/cafe2/ArticleListV2.json?search.clubid={club_id}&search.page=1&search.perPage=50'
-    if menu_id and menu_id != "0":
-        url += f'&search.menuid={menu_id}'
-        
     headers = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X)'}
-    req = urllib.request.Request(url, headers=headers)
-    resp = urllib.request.urlopen(req)
-    data = json.loads(resp.read().decode('utf-8'))
-    articles = data['message']['result']['articleList']
-    
-    id_key = 'articleId' if 'articleId' in articles[0] else 'articleid'
-    sorted_articles = sorted(articles, key=lambda x: int(x[id_key]))
+
+    all_articles = []
+    seen_ids = set()
+    id_key = 'articleId'
+    page = 1
+    max_pages = 30  # safety cap
+
+    while page <= max_pages:
+        url = f'https://apis.naver.com/cafe-web/cafe2/ArticleListV2.json?search.clubid={club_id}&search.page={page}&search.perPage=50'
+        if menu_id and menu_id != "0":
+            url += f'&search.menuid={menu_id}'
+
+        req = urllib.request.Request(url, headers=headers)
+        resp = urllib.request.urlopen(req)
+        data = json.loads(resp.read().decode('utf-8'))
+        result = data.get('message', {}).get('result', {})
+        batch = result.get('articleList', [])
+        if not batch:
+            break
+
+        if page == 1:
+            id_key = 'articleId' if 'articleId' in batch[0] else 'articleid'
+
+        for art in batch:
+            aid = int(art[id_key])
+            if aid not in seen_ids:
+                seen_ids.add(aid)
+                all_articles.append(art)
+
+        if not result.get('hasNext'):
+            break
+        page += 1
+
+    print(f"[INFO] 카페 메뉴({menu_id}) 전체 {page}페이지 / 총 {len(all_articles)}건 조회 완료.")
+    sorted_articles = sorted(all_articles, key=lambda x: int(x[id_key]))
     return sorted_articles, id_key
+
+
+def is_hospital_relevant(raw_title, paragraphs, cfg):
+    """
+    원본 카페 글 제목/본문 기준 엄격한 병원 인테리어 전용 필터.
+    1) exclude_keywords(주거/수영장/숙박/타업종) 중 1개라도 포함되면 차단
+    2) hospital_only_filter=True 시 require_hospital_keywords 중 1개 이상 포함되어야 통과
+    """
+    full_text = (raw_title or "") + "\n" + "\n".join(paragraphs or [])
+    exclude_kws = cfg.get("exclude_keywords", [])
+    hit_excludes = [kw for kw in exclude_kws if kw in full_text]
+    if hit_excludes:
+        return False, f"비관련(주거/수영장/타업종) 키워드 검출: {', '.join(hit_excludes[:5])}"
+
+    if cfg.get("hospital_only_filter", True):
+        req_kws = cfg.get("require_hospital_keywords", [])
+        if req_kws:
+            hit_reqs = [kw for kw in req_kws if kw in full_text]
+            if not hit_reqs:
+                return False, "병원/의료 관련 핵심 키워드 미검출 (병원 인테리어 전용 필터 차단)"
+
+    return True, "병원 인테리어 적합"
+
+
+def get_latest_existing_column_index():
+    max_idx = 0
+    for name in os.listdir(PROJECT_ROOT):
+        m = re.match(r'^column-(\d+)\.html$', name)
+        if m:
+            max_idx = max(max_idx, int(m.group(1)))
+    return max_idx
 
 def fetch_article_detail(article_id, cfg):
     club_id = cfg["cafe_club_id"]
@@ -1046,21 +1100,34 @@ def run_sync(batch_size=1):
         print(f"[INFO] 오늘자({today_str}) 발행 가능 한도({daily_limit}건)에 도달했습니다.")
         return False
 
-    to_process = pending[:process_count]
-    print(f"[INFO] 대기 글 중 {len(to_process)}건을 새 칼럼으로 변환 및 발행합니다 (오늘 발행 예정: {synced_today_count + len(to_process)}/{daily_limit}건)...")
+    print(f"[INFO] 미처리 글 {len(pending)}건을 병원 인테리어 전용 필터로 검사하여 최대 {process_count}건 발행합니다...")
 
     created_cols = []
-    for art in to_process:
+    skipped_ids = []
+    for art in pending:
+        if len(created_cols) >= process_count:
+            break
+
         aid = int(art[id_key])
         next_idx = state["last_column_index"] + 1
-        print(f"-> [처리 시작] 카페 글 ID {aid} => column-{next_idx}.html 변환 중...")
+        print(f"-> [검사 시작] 카페 글 ID {aid} | {art.get('subject', '')[:50]}")
 
         raw_title, paragraphs = fetch_article_detail(aid, cfg)
         if not raw_title or not paragraphs or len(paragraphs) < 2:
             print(f"[건너뜀] 카페 글 ID {aid}는 멤버공개 또는 비공개/내용부재로 자동 건너뜁니다.")
             state.setdefault("processed_cafe_ids", []).append(aid)
+            skipped_ids.append(aid)
             continue
 
+        is_valid, reason = is_hospital_relevant(raw_title, paragraphs, cfg)
+        if not is_valid:
+            print(f"[필터 차단] 카페 글 ID {aid} 건너뜀 -> {reason}")
+            state.setdefault("processed_cafe_ids", []).append(aid)
+            skipped_ids.append(aid)
+            continue
+
+        print(f"[통과] 카페 글 ID {aid} => column-{next_idx}.html 변환 중... ({reason})")
+        prev_existing_idx = get_latest_existing_column_index()
         title, lead, sections = transform_article_content(raw_title, paragraphs, cfg)
         html = generate_column_html(next_idx, title, lead, sections, cfg)
 
@@ -1068,7 +1135,8 @@ def run_sync(batch_size=1):
         with open(col_file, "w", encoding="utf-8") as f:
             f.write(html)
 
-        update_previous_column_nav(next_idx - 1, next_idx, cfg)
+        if prev_existing_idx > 0:
+            update_previous_column_nav(prev_existing_idx, next_idx, cfg)
         
         clean_lead = re.sub(r'\s+', ' ', lead).strip()
         excerpt = (clean_lead[:90] + '...') if len(clean_lead) > 90 else clean_lead
@@ -1081,27 +1149,37 @@ def run_sync(batch_size=1):
         created_cols.append(next_idx)
 
     state["last_run_timestamp"] = now_kst().isoformat()
-    state["last_synced_date"] = today_str
-    state["synced_today_count"] = synced_today_count + len(created_cols)
+    if created_cols:
+        state["last_synced_date"] = today_str
+        state["synced_today_count"] = synced_today_count + len(created_cols)
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
+
+    if not created_cols and not skipped_ids:
+        print("[INFO] 처리된 신규 글이 없습니다.")
+        return False
 
     # Git 커밋 및 자동 푸시
     if os.path.exists(os.path.join(PROJECT_ROOT, ".git")):
         try:
             subprocess.run(["git", "add", "."], cwd=PROJECT_ROOT, check=True)
-            msg = f"feat(column): auto-sync column {created_cols} from cafe"
+            if created_cols:
+                msg = f"feat(column): auto-sync hospital column {created_cols} from cafe menu 8"
+            else:
+                msg = f"chore(sync): skip non-hospital cafe articles {skipped_ids}"
             subprocess.run(["git", "commit", "-m", msg], cwd=PROJECT_ROOT, check=True)
             subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=PROJECT_ROOT, check=False)
             subprocess.run(["git", "push", "origin", "main"], cwd=PROJECT_ROOT, check=True)
-            print(f"[배포 완료] Git 커밋 및 푸시 성공: 칼럼 {created_cols}")
-        except Exception as e:
-            print(f"[주의] Git 커밋/푸시 중 오류 발생: {e}")
+            print(f"[배포 완료] Git 커밋 및 푸시 성공: {msg}")
         except Exception as e:
             print(f"[주의] Git 커밋/푸시 중 오류 발생: {e}")
 
-    print(f"[성공] 신규 칼럼 {created_cols}번이 발행되었습니다!")
-    return True
+    if created_cols:
+        print(f"[성공] 신규 병원 칼럼 {created_cols}번이 발행되었습니다!")
+        return True
+    else:
+        print(f"[완료] 비관련 글 {skipped_ids}건 필터링 차단 완료 (신규 발행 0건).")
+        return False
 
 if __name__ == "__main__":
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 1

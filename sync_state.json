@@ -152,9 +152,11 @@
     30180,
     30181,
     30183,
-    30185
+    30185,
+    30186,
+    30187
   ],
-  "last_run_timestamp": "2026-12-16T12:26:15.219291",
+  "last_run_timestamp": "2026-12-21T04:07:01.387491+09:00",
   "last_synced_date": "2026-12-16",
-  "synced_today_count": 1
+  "synced_today_count": 0
 }
